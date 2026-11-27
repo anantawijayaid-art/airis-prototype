@@ -566,7 +566,7 @@ const world = (()=>{
   /* ---------- reservoir water */
   let rim=1e9; for(let a=0;a<6.28;a+=.2) rim=Math.min(rim,H(RES.x+Math.cos(a)*9,RES.z+Math.sin(a)*9));
   const resY=Math.min(rim-.4,H(RES.x,RES.z)+3.2);
-  const water=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshPhysicalMaterial({color:0x2E6DB4,roughness:.08,metalness:.05,clearcoat:1,clearcoatRoughness:.1,transparent:true,opacity:.9,envMap:envTex,envMapIntensity:.9}));
+  const water=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:0x2A64A8,roughness:.22,metalness:0,transparent:true,opacity:.93,envMap:envTex,envMapIntensity:.28}));
   water.rotation.x=-Math.PI/2; water.position.set(RES.x,resY,RES.z); water.receiveShadow=true; scene.add(water);
   const damY=H(RES.x+9.5,RES.z);
   const dam=new THREE.Mesh(new THREE.BoxGeometry(1.4,Math.max(2,resY-damY+1.4),11),new THREE.MeshStandardMaterial({color:0xE3E7EE,roughness:.7}));
@@ -670,7 +670,7 @@ const world = (()=>{
 
   /* ---------- post-processing */
   const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(scene,camera));
-  const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.7,.5,1.05); composer.addPass(bloom); composer.addPass(new OutputPass());
+  const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.7,.5,1.3); composer.addPass(bloom); composer.addPass(new OutputPass());
 
   /* ---------- labels */
   const L=[]; const lab=(html,cls,getPos,mods)=>{const d=document.createElement("div"); d.className="lbl "+(cls||""); d.innerHTML=html; $("#labels").appendChild(d); L.push({d,getPos,mods}); return d;};
@@ -703,7 +703,7 @@ const world = (()=>{
     const k=1-Math.pow(.025,dt); cam.p.lerp(cam.P,k); cam.t.lerp(cam.T,k);
     const off=cam.p.clone().sub(cam.t).multiplyScalar(zoom); off.applyAxisAngle(new THREE.Vector3(0,1,0),yaw+Math.sin(time*.1)*.06);
     camera.position.copy(cam.t).add(off); camera.lookAt(cam.t);
-    water.material.clearcoatRoughness=.08+Math.sin(time*1.3)*.04;
+    water.material.roughness=.2+Math.sin(time*1.3)*.05;
     clouds.forEach(c=>{c.position.x+=c.userData.v*dt; if(c.position.x>85) c.position.x=-85;});
     plotObjs.forEach(o=>{ if(Math.abs(o.grow-o.target)>.002){o.grow+=(o.target-o.grow)*Math.min(1,dt*1.5); setTrees(o,o.grow);} });
     // satellite
